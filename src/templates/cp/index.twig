@@ -1,0 +1,80 @@
+{% extends "_layouts/cp" %}
+{% set title = "FAQ Accordion & Knowledge Base" %}
+
+{% block content %}
+  <div class="pane">
+    <p>
+      <strong>Edition:</strong> {{ isPro ? 'Pro (Live Search + Category Pills + Voting + CSV Export)' : 'Lite (Free Starter — WCAG 2.2 AA Accordion + FAQPage JSON-LD)' }}
+      &nbsp;&bull;&nbsp;
+      <strong>Twig Tag:</strong> <code>{% verbatim %}{{ craft.faqKb.render() }}{% endverbatim %}</code>
+      &nbsp;&bull;&nbsp;
+      <a class="btn small" href="{{ cpUrl('settings/plugins/faq-knowledge-base') }}">Plugin Settings</a>
+      {% if isPro %}
+        &nbsp;<a class="btn submit small" href="{{ cpUrl('faq-knowledge-base/export-csv') }}">Export CSV ({{ items|length }})</a>
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="pane">
+    <h2>Add New FAQ Item</h2>
+    <form method="post" action="{{ cpUrl('faq-knowledge-base/save') }}" accept-charset="UTF-8">
+      {{ csrfInput() }}
+      <div class="flex" style="gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="flex:1 1 180px;">
+          <label for="flx-cat"><strong>Category</strong></label>
+          <input id="flx-cat" class="text fullwidth" type="text" name="category" value="General" maxlength="120" required />
+        </div>
+        <div style="flex:2 1 320px;">
+          <label for="flx-q"><strong>Question</strong></label>
+          <input id="flx-q" class="text fullwidth" type="text" name="question" placeholder="How do I install this plugin?" maxlength="500" required />
+        </div>
+        <div style="flex:0 1 110px;">
+          <label for="flx-sort"><strong>Sort Order</strong></label>
+          <input id="flx-sort" class="text fullwidth" type="number" name="sortOrder" value="0" />
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="flx-a"><strong>Answer</strong></label>
+        <textarea id="flx-a" class="text fullwidth" name="answer" rows="3" placeholder="Provide a concise, helpful answer..." required></textarea>
+      </div>
+      <button type="submit" class="btn submit">Add FAQ Item</button>
+    </form>
+  </div>
+
+  <h2>Published &amp; Saved FAQs ({{ items|length }})</h2>
+  {% if items|length %}
+    <table class="data fullwidth">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Category</th>
+          <th>Question &amp; Answer</th>
+          <th>Helpful (Yes / No)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in items %}
+          <tr>
+            <td>{{ row.sortOrder }}</td>
+            <td><code>{{ row.category }}</code></td>
+            <td>
+              <strong>{{ row.question }}</strong><br />
+              <span class="light">{{ row.answer|slice(0, 180) }}{% if row.answer|length > 180 %}...{% endif %}</span>
+            </td>
+            <td>{{ row.helpfulYes }} / {{ row.helpfulNo }}</td>
+            <td>
+              <form method="post" action="{{ cpUrl('faq-knowledge-base/delete') }}" style="display:inline;">
+                {{ csrfInput() }}
+                <input type="hidden" name="id" value="{{ row.id }}" />
+                <button type="submit" class="btn small">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No FAQ items created yet. Add your first Q&amp;A above and drop <code>{% verbatim %}{{ craft.faqKb.render() }}{% endverbatim %}</code> into any Twig template.</p>
+  {% endif %}
+{% endblock %}

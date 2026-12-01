@@ -1,0 +1,65 @@
+{% import "_includes/forms" as forms %}
+
+{{ forms.selectField({
+  label: 'Accordion Color Theme (WCAG 2.2 AA)',
+  id: 'theme',
+  name: 'theme',
+  value: settings.theme,
+  options: [
+    { label: 'Auto (Follows Site Light / Dark Mode)', value: 'auto' },
+    { label: 'Crisp Light', value: 'light' },
+    { label: 'Dark Slate', value: 'dark' }
+  ]
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Output Schema.org FAQPage JSON-LD',
+  instructions: 'Automatically appends Google & AI-ready FAQPage structured data when rendering the accordion.',
+  id: 'outputSchema',
+  name: 'outputSchema',
+  on: settings.outputSchema
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Open First Question by Default',
+  id: 'openFirst',
+  name: 'openFirst',
+  on: settings.openFirst
+}) }}
+
+<hr />
+<h2>Pro Edition Capabilities {% if not isPro %}<span class="status expired"></span> (Upgrade in Craft Plugin Store){% endif %}</h2>
+
+{{ forms.lightswitchField({
+  label: 'Instant Live Keyword Search (Pro)',
+  instructions: 'Displays a zero-dependency live search bar above the FAQ accordion.',
+  id: 'enableSearch',
+  name: 'enableSearch',
+  on: settings.enableSearch,
+  disabled: not isPro
+}) }}
+
+{{ forms.textField({
+  label: 'Search Input Placeholder (Pro)',
+  id: 'searchPlaceholder',
+  name: 'searchPlaceholder',
+  value: settings.searchPlaceholder,
+  disabled: not isPro
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Interactive Category Filter Pills (Pro)',
+  id: 'enableCategoryPills',
+  name: 'enableCategoryPills',
+  on: settings.enableCategoryPills,
+  disabled: not isPro
+}) }}
+
+{{ forms.lightswitchField({
+  label: 'Helpfulness Voting ("Was this helpful?") (Pro)',
+  instructions: 'Records CSRF-protected Yes/No visitor votes in Craft DB with session rate limiting.',
+  id: 'enableVoting',
+  name: 'enableVoting',
+  on: settings.enableVoting,
+  disabled: not isPro
+}) }}
